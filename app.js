@@ -1,8 +1,8 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
 // Вставьте URL проекта и anon/publishable key из Supabase → Project Settings → API.
-const SUPABASE_URL = "ВСТАВЬТЕ_URL_ПРОЕКТА";
-const SUPABASE_ANON_KEY = "ВСТАВЬТЕ_PUBLISHABLE_ИЛИ_ANON_KEY";
+const SUPABASE_URL = "https://uyawnyawglmwqzkunwqt.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_F3XEPALuJGi6hEc0IIQYQQ_R5FmX0ot";
 const configured = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("ВСТАВЬТЕ") && SUPABASE_ANON_KEY.length > 30 && !SUPABASE_ANON_KEY.includes("ВСТАВЬТЕ");
 const supabase = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
