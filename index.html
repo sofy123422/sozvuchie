@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f1eb">
+  <meta name="description" content="СОЗВУЧИЕ — пространство для знакомств, совместной музыки и выступлений.">
+  <title>СОЗВУЧИЕ — музыкальное сообщество</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Созвучие — главная"><span class="brand-mark">С</span><span>СОЗВУЧИЕ<small>музыканты находят музыкантов</small></span></a>
+      <nav class="main-nav" aria-label="Основная навигация">
+        <button class="nav-link active" data-view="discover">Музыканты</button>
+        <button class="nav-link" data-view="events">Афиша</button>
+        <button class="nav-link" data-view="messages">Сообщения</button>
+        <button class="nav-link" data-view="saved">Избранное</button>
+      </nav>
+      <div class="account-area"><span id="user-label" class="user-label">Гость</span><button id="auth-open" class="button button-outline">Войти</button><button id="profile-open" class="avatar-button" title="Моя анкета" hidden>Я</button></div>
+      <button id="mobile-menu" class="mobile-menu" aria-label="Открыть меню">☰</button>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="dot"></span> СООБЩЕСТВО МУЗЫКАНТОВ</div>
+          <h1>Хорошая музыка<br><em>начинается со встречи.</em></h1>
+          <p>Находите единомышленников, собирайте составы, создавайте проекты и выходите на сцену вместе. Здесь знакомятся не по случайности, а по любви к музыке.</p>
+          <div class="hero-actions"><button class="button button-dark" id="hero-create">Создать анкету <span>↗</span></button><button class="text-button" id="hero-browse">Посмотреть музыкантов ↓</button></div>
+          <div class="hero-note"><span>♪</span> Для выпускников ДМШ, музыкальных училищ и консерваторий — и всех, кто продолжает путь в музыке.</div>
+        </div>
+        <div class="hero-art" aria-label="Абстрактная иллюстрация музыкального созвучия">
+          <div class="art-circle c1"></div><div class="art-circle c2"></div><div class="art-circle c3"></div>
+          <div class="art-note">♪</div><div class="art-caption">найти<br>своих</div>
+          <div class="art-lines"></div>
+        </div>
+      </section>
+
+      <section class="stats-row">
+        <div><strong>01</strong><span>Найдите музыкантов<br>по инструменту и городу</span></div>
+        <div><strong>02</strong><span>Общайтесь и собирайте<br>свой музыкальный состав</span></div>
+        <div><strong>03</strong><span>Создавайте события<br>и выступайте вместе</span></div>
+      </section>
+
+      <section id="view-discover" class="view active">
+        <div class="section-heading"><div><div class="eyebrow">ВАШЕ СЛЕДУЮЩЕЕ СОЗВУЧИЕ</div><h2>Найдите своего музыканта</h2><p>Ищите по инструменту, направлению, городу и музыкальному опыту.</p></div><button class="button button-dark" id="create-profile-cta">＋ Моя анкета</button></div>
+        <div class="filters panel">
+          <label class="search-field"><span>⌕</span><input id="search-text" placeholder="Имя, инструмент, город или стиль…"></label>
+          <select id="filter-instrument"><option value="">Любой инструмент</option><option>Вокал</option><option>Фортепиано</option><option>Скрипка</option><option>Альт</option><option>Виолончель</option><option>Контрабас</option><option>Флейта</option><option>Кларнет</option><option>Саксофон</option><option>Труба</option><option>Тромбон</option><option>Ударные</option><option>Гитара</option><option>Бас-гитара</option><option>Арфа</option><option>Композитор</option><option>Дирижёр</option><option>Звукорежиссёр</option><option>Другое</option></select>
+          <select id="filter-genre"><option value="">Любое направление</option><option>Классика</option><option>Джаз</option><option>Рок</option><option>Поп</option><option>Фолк / этно</option><option>Академический вокал</option><option>Камерная музыка</option><option>Электронная музыка</option><option>Саундтреки</option><option>Экспериментальная музыка</option></select>
+          <input id="filter-city" placeholder="Город">
+          <button id="apply-filters" class="button button-muted">Найти</button>
+        </div>
+        <div class="results-meta"><span id="results-count">Музыканты сообщества</span><span>Открыто к новым знакомствам</span></div>
+        <div id="musicians-grid" class="musicians-grid"><div class="empty-state"><div class="empty-icon">♫</div><h3>Здесь появятся ваши будущие коллеги</h3><p>Подключите Supabase и создайте первую анкету — каталог будет наполняться реальными музыкантами.</p></div></div>
+      </section>
+
+      <section id="view-events" class="view">
+        <div class="section-heading"><div><div class="eyebrow">ВСТРЕЧАЕМСЯ И ИГРАЕМ</div><h2>Афиша сообщества</h2><p>Репетиции, прослушивания, джемы, концерты и музыкальные встречи.</p></div><button class="button button-dark" id="event-create">＋ Добавить событие</button></div>
+        <div id="events-list" class="events-list"><div class="empty-state"><div class="empty-icon">♬</div><h3>Пока нет опубликованных событий</h3><p>Создайте событие после входа — пригласите музыкантов на репетицию, джем или концерт.</p></div></div>
+      </section>
+
+      <section id="view-messages" class="view">
+        <div class="section-heading"><div><div class="eyebrow">ОТ ПЕРВОГО «ПРИВЕТ» ДО РЕПЕТИЦИИ</div><h2>Ваши сообщения</h2><p>Общайтесь с музыкантами и договаривайтесь о совместных проектах.</p></div></div>
+        <div class="messaging panel"><aside id="conversation-list" class="conversation-list"><div class="muted">Войдите, чтобы увидеть переписки.</div></aside><div class="chat-area"><div id="chat-placeholder" class="chat-placeholder"><span>✉</span><h3>Здесь начинается сотрудничество</h3><p>Выберите диалог или напишите музыканту из его анкеты.</p></div><div id="chat-content" hidden><div id="chat-title" class="chat-title"></div><div id="chat-messages" class="chat-messages"></div><form id="message-form" class="message-form"><input id="message-input" placeholder="Напишите сообщение…" maxlength="4000" required><button class="button button-dark">Отправить</button></form></div></div></div>
+      </section>
+
+      <section id="view-saved" class="view">
+        <div class="section-heading"><div><div class="eyebrow">ТЕ, К КОМУ ХОЧЕТСЯ ВЕРНУТЬСЯ</div><h2>Избранные музыканты</h2><p>Сохраняйте интересные анкеты, чтобы не потерять контакт.</p></div></div>
+        <div id="saved-grid" class="musicians-grid"><div class="empty-state"><h3>Ваш список пока пуст</h3><p>Нажмите на сердечко в анкете музыканта, чтобы сохранить его здесь.</p></div></div>
+      </section>
+    </main>
+
+    <footer><a class="brand footer-brand" href="#"><span class="brand-mark">С</span><span>СОЗВУЧИЕ<small>пространство для совместной музыки</small></span></a><div>Музыка становится больше, когда ею делятся.</div><span>© СОЗВУЧИЕ, 2026</span></footer>
+  </div>
+
+  <div id="auth-modal" class="modal" aria-hidden="true"><div class="modal-backdrop" data-close="auth-modal"></div><div class="modal-card"><button class="modal-close" data-close="auth-modal">×</button><div class="eyebrow">РАДЫ ВАС ВИДЕТЬ</div><h2 id="auth-title">Войти в сообщество</h2><p class="modal-intro">Используйте электронную почту. После регистрации вы сможете создать свою музыкальную анкету.</p><form id="auth-form" class="form-stack"><label>Электронная почта<input id="auth-email" type="email" autocomplete="email" required placeholder="you@example.com"></label><label>Пароль<input id="auth-password" type="password" minlength="8" autocomplete="current-password" required placeholder="Не менее 8 символов"></label><button class="button button-dark" id="auth-submit">Войти</button></form><p class="switch-auth"><span id="auth-switch-label">Впервые здесь?</span> <button id="auth-switch" class="inline-link">Создать аккаунт</button></p><div id="auth-message" class="form-message"></div></div></div>
+
+  <div id="profile-modal" class="modal" aria-hidden="true"><div class="modal-backdrop" data-close="profile-modal"></div><div class="modal-card modal-wide"><button class="modal-close" data-close="profile-modal">×</button><div class="eyebrow">ВАША МУЗЫКАЛЬНАЯ ИСТОРИЯ</div><h2>Анкета музыканта</h2><p class="modal-intro">Расскажите о себе — так другим будет проще понять, совпадают ли ваши музыкальные интересы.</p><form id="profile-form" class="profile-form">
+    <label>Имя и фамилия *<input id="p-name" required maxlength="80" placeholder="Например, Анна Иванова"></label>
+    <label>Город *<input id="p-city" required maxlength="80" placeholder="Москва"></label>
+    <label>Основной инструмент / роль *<select id="p-instrument" required><option value="">Выберите</option><option>Вокал</option><option>Фортепиано</option><option>Скрипка</option><option>Альт</option><option>Виолончель</option><option>Контрабас</option><option>Флейта</option><option>Кларнет</option><option>Саксофон</option><option>Труба</option><option>Тромбон</option><option>Ударные</option><option>Гитара</option><option>Бас-гитара</option><option>Арфа</option><option>Композитор</option><option>Дирижёр</option><option>Звукорежиссёр</option><option>Другое</option></select></label>
+    <label>Музыкальное образование<select id="p-education"><option>ДМШ</option><option>Музыкальное училище / колледж</option><option>Консерватория / вуз</option><option>Несколько ступеней образования</option><option>Самообразование / другое</option></select></label>
+    <label>Учебное заведение<input id="p-school" maxlength="140" placeholder="Название, факультет (по желанию)"></label>
+    <label>Опыт<input id="p-experience" maxlength="100" placeholder="Например, 8 лет, лауреат конкурсов"></label>
+    <label>Музыкальные направления<select id="p-genre"><option>Классика</option><option>Джаз</option><option>Рок</option><option>Поп</option><option>Фолк / этно</option><option>Академический вокал</option><option>Камерная музыка</option><option>Электронная музыка</option><option>Саундтреки</option><option>Экспериментальная музыка</option></select></label>
+    <label>Чего вы ищете?<select id="p-goal"><option>Музыкантов для группы</option><option>Дуэт / ансамбль</option><option>Камерный состав</option><option>Совместные выступления</option><option>Проекты и записи</option><option>Музыкальные знакомства</option><option>Ищу преподавателя / наставника</option><option>Открыт(а) к предложениям</option></select></label>
+    <label class="full">О себе и музыкальных интересах<textarea id="p-bio" rows="4" maxlength="1200" placeholder="Что вы любите играть? Какой состав хотите собрать? Есть ли идеи для проекта?"></textarea></label>
+    <label class="full">Ссылки на музыку / видео / портфолио<input id="p-links" maxlength="300" placeholder="https://…"></label>
+    <label class="check-line full"><input id="p-open" type="checkbox" checked> Открыт(а) к новым знакомствам и предложениям</label>
+    <div class="full form-actions"><button type="button" class="button button-muted" data-close="profile-modal">Отмена</button><button class="button button-dark">Сохранить анкету</button></div>
+  </form><div id="profile-message" class="form-message"></div></div></div>
+
+  <div id="event-modal" class="modal" aria-hidden="true"><div class="modal-backdrop" data-close="event-modal"></div><div class="modal-card"><button class="modal-close" data-close="event-modal">×</button><div class="eyebrow">СОБИРАЕМСЯ ИГРАТЬ</div><h2>Новое событие</h2><form id="event-form" class="form-stack"><label>Название *<input id="e-title" required maxlength="120" placeholder="Камерный вечер / Поиск барабанщика"></label><label>Формат<select id="e-kind"><option>Репетиция</option><option>Прослушивание</option><option>Джем</option><option>Концерт</option><option>Встреча музыкантов</option><option>Поиск участников</option><option>Другое</option></select></label><label>Дата и время<input id="e-date" type="datetime-local" required></label><label>Город *<input id="e-city" required maxlength="80"></label><label>Место / площадка<input id="e-place" maxlength="160" placeholder="Адрес или название площадки"></label><label>Описание<textarea id="e-description" rows="4" maxlength="1200" placeholder="Кого приглашаете, программа, условия участия…"></textarea></label><button class="button button-dark">Опубликовать событие</button></form><div id="event-message" class="form-message"></div></div></div>
+  <div id="toast" class="toast" role="status"></div>
+  <script type="module" src="app.js"></script>
+</body></html>
