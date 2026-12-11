@@ -47,3 +47,77 @@ $("event-form").onsubmit=async e=>{e.preventDefault();if(!supabase)return config
 async function loadEvents(){if(!supabase){return}const {data,error}=await supabase.from("events").select("*, profiles(name,instrument)").gte("starts_at",new Date().toISOString()).order("starts_at").limit(50);if(error){$("events-list").innerHTML=`<div class="empty-state"><h3>Не удалось загрузить афишу</h3><p>${esc(error.message)}</p></div>`;return}if(!data?.length){$("events-list").innerHTML='<div class="empty-state"><div class="empty-icon">♬</div><h3>Пока нет опубликованных событий</h3><p>Создайте событие после входа — пригласите музыкантов на репетицию, джем или концерт.</p></div>';return}$("events-list").innerHTML=data.map(ev=>{const d=new Date(ev.starts_at);return `<article class="event-card"><div class="event-date"><strong>${d.toLocaleDateString("ru-RU",{day:"2-digit"})}</strong><span>${d.toLocaleDateString("ru-RU",{month:"short"})}</span></div><div class="event-info"><div class="event-meta">${esc(ev.kind)} · ${d.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})} · ${esc(ev.city)}</div><h3>${esc(ev.title)}</h3><p>${esc(ev.description||"Подробности уточняйте у организатора.")}</p><p>${esc(ev.place||"Место уточняется")} · Организатор: ${esc(ev.profiles?.name||"Музыкант")}</p></div></article>`}).join("")}
 $("auth-open").hidden=false;
 if(supabase){supabase.auth.onAuthStateChange(()=>{setTimeout(refreshSession,0)});refreshSession()}else{renderProfiles([]);updateAccount()}
+// === ПАНЕЛЬ МОДЕРАЦИИ ===
+(async function initAdminModeration() {
+  if (!supabase) return;
+
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session?.user) return;
+
+  const { data: adminRow } = await supabase
+    .from('admin_users')
+    .select('user_id')
+    .eq('user_id', session.user.id)
+    .maybeSingle();
+
+  if (!adminRow) return;
+
+  const navBtn = document.getElementById('nav-notifications');
+  const modal = document.getElementById('admin-modal');
+  const listEl = document.getElementById('admin-reports-list');
+
+  if (navBtn) {
+    navBtn.style.display = 'inline-block';
+    navBtn.addEventListener('click', async (e) => {
+      e.preventDefault();
+      modal.style.display = 'flex';
+      await loadReports();
+    });
+  }
+
+  async function loadReports() {
+    listEl.innerHTML = 'Загрузка...';
+    const { data: reports, error } = await supabase
+      .from('reports')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      listEl.innerHTML = `<p style="color:red;">Ошибка загрузки: ${error.message}</p>`;
+      return;
+    }
+
+    if (!reports || reports.length === 0) {
+      listEl.innerHTML = '<p style="color:#666;">Новых жалоб пока нет.</p>';
+      return;
+    }
+
+    listEl.innerHTML = reports.map(r => {
+      const targetId = r.target_user_id || r.reported_user_id || r.profile_id || '';
+      return `
+        <div style="border:1px solid #e0e0e0; border-radius:10px; padding:14px; margin-bottom:12px;">
+          <div style="font-size:13px; color:#777; margin-bottom:6px;">
+            ID нарушителя: <b>${targetId || 'не указан'}</b>
+          </div>
+          <div style="margin-bottom:12px;"><b>Причина:</b> ${esc(r.reason || r.description || 'Без описания')}</div>
+          <div style="display:flex; gap:8px;">
+            ${targetId ? `<button onclick="window.adminDeleteProfile('${targetId}', '${r.id}')" style="background:#d9534f; color:#fff; border:none; padding:6px 12px; border-radius:6px; cursor:pointer;">Удалить анкету</button>` : ''}
+            <button onclick="window.adminDismissReport('${r.id}')" style="background:#6c757d; color:#fff; border:none; padding:6px 12px; border-radius:6px; cursor:pointer;">Отклонить жалобу</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  window.adminDismissReport = async (reportId) => {
+    await supabase.from('reports').delete().eq('id', reportId);
+    await loadReports();
+  };
+
+  window.adminDeleteProfile = async (userId, reportId) => {
+    if (!confirm('Точно удалить анкету этого пользователя?')) return;
+    await supabase.from('profiles').delete().eq('id', userId);
+    await supabase.from('reports').delete().eq('id', reportId);
+    await loadReports();
+  };
+})();
