@@ -17,7 +17,7 @@
         <button class="nav-link active" data-view="discover">Музыканты</button>
         <button class="nav-link" data-view="events">Афиша</button>
         <button class="nav-link" data-view="messages">Сообщения</button>
-        <button class="nav-link" data-view="saved">Избранное</button>
+        <button c<button id="nav-notifications" class="nav-link" style="display: none;">Уведомления</button>
       </nav>
       <div class="account-area"><span id="user-label" class="user-label">Гость</span><button id="auth-open" class="button button-outline">Войти</button><button id="profile-open" class="avatar-button" title="Моя анкета" hidden>Я</button></div>
       <button id="mobile-menu" class="mobile-menu" aria-label="Открыть меню">☰</button>
@@ -96,5 +96,14 @@
 
   <div id="event-modal" class="modal" aria-hidden="true"><div class="modal-backdrop" data-close="event-modal"></div><div class="modal-card"><button class="modal-close" data-close="event-modal">×</button><div class="eyebrow">СОБИРАЕМСЯ ИГРАТЬ</div><h2>Новое событие</h2><form id="event-form" class="form-stack"><label>Название *<input id="e-title" required maxlength="120" placeholder="Камерный вечер / Поиск барабанщика"></label><label>Формат<select id="e-kind"><option>Репетиция</option><option>Прослушивание</option><option>Джем</option><option>Концерт</option><option>Встреча музыкантов</option><option>Поиск участников</option><option>Другое</option></select></label><label>Дата и время<input id="e-date" type="datetime-local" required></label><label>Город *<input id="e-city" required maxlength="80"></label><label>Место / площадка<input id="e-place" maxlength="160" placeholder="Адрес или название площадки"></label><label>Описание<textarea id="e-description" rows="4" maxlength="1200" placeholder="Кого приглашаете, программа, условия участия…"></textarea></label><button class="button button-dark">Опубликовать событие</button></form><div id="event-message" class="form-message"></div></div></div>
   <div id="toast" class="toast" role="status"></div>
+  <div id="admin-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:9999; align-items:center; justify-content:center;">
+  <div style="background:#fff; padding:24px; border-radius:14px; max-width:650px; width:92%; max-height:80vh; overflow-y:auto; box-shadow:0 10px 30px rgba(0,0,0,0.2);">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+      <h2 style="margin:0; font-size:20px;">Панель модерации (Жалобы)</h2>
+      <button onclick="document.getElementById('admin-modal').style.display='none'" style="border:none; background:#eee; padding:6px 12px; border-radius:8px; cursor:pointer;">✕ Закрыть</button>
+    </div>
+    <div id="admin-reports-list">Загрузка жалоб...</div>
+  </div>
+</div>
   <script type="module" src="app.js"></script>
 </body></html>
