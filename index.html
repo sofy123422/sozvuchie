@@ -51,8 +51,9 @@
           <label class="search-field"><span>⌕</span><input id="search-text" placeholder="Имя, инструмент, город или стиль…"></label>
           <select id="filter-instrument"><option value="">Любой инструмент</option><option>Вокал</option><option>Фортепиано</option><option>Скрипка</option><option>Альт</option><option>Виолончель</option><option>Контрабас</option><option>Флейта</option><option>Кларнет</option><option>Саксофон</option><option>Труба</option><option>Тромбон</option><option>Ударные</option><option>Гитара</option><option>Бас-гитара</option><option>Арфа</option><option>Композитор</option><option>Дирижёр</option><option>Звукорежиссёр</option><option>Другое</option></select>
           <select id="filter-genre"><option value="">Любое направление</option><option>Классика</option><option>Джаз</option><option>Рок</option><option>Поп</option><option>Фолк / этно</option><option>Академический вокал</option><option>Камерная музыка</option><option>Электронная музыка</option><option>Саундтреки</option><option>Экспериментальная музыка</option></select>
-          <input id="filter-city" placeholder="Город" list="cities-list">
-          <datalist id="cities-list"></datalist>
+          <select id="filter-city">
+  <option value="">Любой город</option>
+</select>
           <button id="apply-filters" class="button button-muted">Найти</button>
         </div>
         <div class="results-meta"><span id="results-count">Музыканты сообщества</span><span>Открыто к новым знакомствам</span></div>
