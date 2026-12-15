@@ -52,7 +52,7 @@
           <select id="filter-instrument"><option value="">Любой инструмент</option><option>Вокал</option><option>Фортепиано</option><option>Скрипка</option><option>Альт</option><option>Виолончель</option><option>Контрабас</option><option>Флейта</option><option>Кларнет</option><option>Саксофон</option><option>Труба</option><option>Тромбон</option><option>Ударные</option><option>Гитара</option><option>Бас-гитара</option><option>Арфа</option><option>Композитор</option><option>Дирижёр</option><option>Звукорежиссёр</option><option>Другое</option></select>
           <select id="filter-genre"><option value="">Любое направление</option><option>Классика</option><option>Джаз</option><option>Рок</option><option>Поп</option><option>Фолк / этно</option><option>Академический вокал</option><option>Камерная музыка</option><option>Электронная музыка</option><option>Саундтреки</option><option>Экспериментальная музыка</option></select>
           
-          <button id<select id="filter-city">
+          <select id="filter-city">
   <option value="">Любой город</option>
   <option value="Москва">Москва</option>
   <option value="Санкт-Петербург">Санкт-Петербург</option>
@@ -79,7 +79,9 @@
   <option value="Химки">Химки</option>
   <option value="Челябинск">Челябинск</option>
   <option value="Ярославль">Ярославль</option>
-</select>="apply-filters" class="button button-muted">Найти</button>
+            </select>
+<button id="apply-filters" class="button button-muted">Найти</button>
+
         </div>
         <div class="results-meta"><span id="results-count">Музыканты сообщества</span><span>Открыто к новым знакомствам</span></div>
         <div id="musicians-grid" class="musicians-grid"><div class="empty-state"><div class="empty-icon">♫</div><h3>Здесь появятся ваши будущие коллеги</h3><p>Подключите Supabase и создайте первую анкету — каталог будет наполняться реальными музыкантами.</p></div></div>
