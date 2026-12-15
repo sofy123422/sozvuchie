@@ -121,18 +121,17 @@ if(supabase){supabase.auth.onAuthStateChange(()=>{setTimeout(refreshSession,0)})
     await loadReports();
   };
 })();
-// === АВТОДОПОЛНЕНИЕ ГОРОДОВ ===
+// === ВЫПАДАЮЩИЙ СПИСОК ГОРОДОВ ===
 (async function initCitiesList() {
   if (!supabase) return;
-  const datalist = document.getElementById('cities-list');
-  if (!datalist) return;
+  const select = document.getElementById('filter-city');
+  if (!select) return;
 
   const { data } = await supabase.from('profiles').select('city');
-  if (!data) return;
-
   const baseCities = ['Москва', 'Санкт-Петербург', 'Казань', 'Екатеринбург', 'Новосибирск', 'Нижний Новгород', 'Химки'];
-  const dbCities = data.map(p => (p.city || '').trim()).filter(Boolean);
+  const dbCities = (data || []).map(p => (p.city || '').trim()).filter(Boolean);
   const uniqueCities = [...new Set([...baseCities, ...dbCities])].sort();
 
-  datalist.innerHTML = uniqueCities.map(city => `<option value="${esc(city)}"></option>`).join('');
+  select.innerHTML = '<option value="">Любой город</option>' +
+    uniqueCities.map(city => `<option value="${esc(city)}">${esc(city)}</option>`).join('');
 })();
