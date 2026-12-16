@@ -52,8 +52,35 @@
         <div class="filters panel">
           <label class="search-field"><span>⌕</span><input id="search-text" placeholder="Имя, инструмент, город или стиль…"></label>
           <select id="filter-instrument"><option value="">Любой инструмент</option><option>Вокал</option><option>Фортепиано</option><option>Скрипка</option><option>Альт</option><option>Виолончель</option><option>Контрабас</option><option>Флейта</option><option>Кларнет</option><option>Саксофон</option><option>Труба</option><option>Тромбон</option><option>Ударные</option><option>Гитара</option><option>Бас-гитара</option><option>Арфа</option><option>Композитор</option><option>Дирижёр</option><option>Звукорежиссёр</option><option>Другое</option></select>
-          <select id="filter-genre"><option value="">Любое направление</option><option>Классика</option><option>Джаз</option><option>Рок</option><option>Поп</option><option>Фолк / этно</option><option>Академический вокал</option><option>Камерная музыка</option><option>Электронная музыка</option><option>Саундтреки</option><option>Экспериментальная музыка</option></select>
-          
+          <div id="genre-multiselect" style="position:relative; min-width:210px;">
+  <input type="hidden" id="filter-genre" value="">
+  <button type="button" id="genre-dropdown-btn" style="width:100%; text-align:left; padding:10px 14px; border:1px solid #d4d2c9; border-radius:10px; background:#fff; cursor:pointer; display:flex; justify-content:space-between; align-items:center; font:inherit;">
+    <span id="genre-btn-text" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Любое направление</span>
+    <span style="font-size:12px; margin-left:8px;">▾</span>
+  </button>
+
+  <div id="genre-dropdown-menu" style="display:none; position:absolute; top:calc(100% + 6px); left:0; width:260px; background:#fff; border:1px solid #d4d2c9; border-radius:12px; padding:10px; box-shadow:0 10px 25px rgba(0,0,0,0.12); z-index:500;">
+    <input type="text" id="custom-genre-input" placeholder="Свой вариант (Enter)..." style="width:100%; padding:7px 10px; border:1px solid #ccc; border-radius:8px; margin-bottom:8px; font-size:13px; box-sizing:border-box;">
+    <div id="genre-checkboxes" style="max-height:190px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; font-size:14px;">
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" value="Классика"> Классика</label>
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" value="Неоклассика"> Неоклассика</label>
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" value="Джаз"> Джаз</label>
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" value="Рок"> Рок</label>
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" value="Поп"> Поп</label>
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" value="Инди"> Инди</label>
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" value="Фолк / этно"> Фолк / этно</label>
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" value="Академический вокал"> Академический вокал</label>
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" value="Камерная музыка"> Камерная музыка</label>
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" value="Электронная музыка"> Электронная музыка</label>
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" value="Саундтреки"> Саундтреки</label>
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" value="Экспериментальная музыка"> Экспериментальная музыка</label>
+    </div>
+    <div style="margin-top:8px; padding-top:6px; border-top:1px solid #eee; display:flex; justify-content:space-between;">
+      <button type="button" id="clear-genres-btn" style="border:none; background:none; color:#777; font-size:12px; cursor:pointer; padding:0;">Сбросить</button>
+      <button type="button" id="close-genres-btn" style="border:none; background:#232f28; color:#fff; font-size:12px; padding:4px 10px; border-radius:6px; cursor:pointer;">Готово</button>
+    </div>
+  </div>
+</div>
           <select id="filter-city">
   <option value="">Любой город</option>
   <option value="Москва">Москва</option>
