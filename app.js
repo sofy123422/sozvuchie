@@ -135,3 +135,179 @@ if(supabase){supabase.auth.onAuthStateChange(()=>{setTimeout(refreshSession,0)})
   select.innerHTML = '<option value="">Любой город</option>' +
     uniqueCities.map(city => `<option value="${esc(city)}">${esc(city)}</option>`).join('');
 })();
+// === РАЗДЕЛ ГРУППЫ (СОЗДАНИЕ И ВСТУПЛЕНИЕ) ===
+(function initBandsFeature() {
+  if (!supabase) return;
+
+  const navBands = document.getElementById('nav-bands');
+  const viewBands = document.getElementById('view-bands');
+  const bandsListEl = document.getElementById('bands-list');
+  const openModalBtn = document.getElementById('open-create-band');
+  const modal = document.getElementById('create-band-modal');
+  const form = document.getElementById('create-band-form');
+
+  if (!navBands || !viewBands) return;
+
+  // Переключение на вкладку "Группы"
+  navBands.addEventListener('click', async (e) => {
+    e.preventDefault();
+    document.querySelectorAll('.view').forEach(v => {
+      v.classList.remove('active');
+      v.style.display = 'none';
+    });
+    document.querySelectorAll('.nav-link').forEach(b => b.classList.remove('active'));
+    navBands.classList.add('active');
+    viewBands.style.display = 'block';
+    viewBands.classList.add('active');
+    await loadBands();
+  });
+
+  // Возврат на обычные вкладки при клике на другие пункты меню
+  document.querySelectorAll('.nav-link[data-view]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      navBands.classList.remove('active');
+      viewBands.style.display = 'none';
+    });
+  });
+
+  // Открытие окна создания группы
+  if (openModalBtn) {
+    openModalBtn.addEventListener('click', async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.user) {
+        alert('Чтобы создать группу, сначала войдите в аккаунт.');
+        return;
+      }
+      modal.style.display = 'flex';
+    });
+  }
+
+  // Сохранение новой группы
+  if (form) {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.user) return;
+
+      const name = document.getElementById('band-name').value.trim();
+      const city = document.getElementById('band-city').value.trim();
+      const genre = document.getElementById('band-genre').value.trim();
+      const looking_for = document.getElementById('band-looking').value.trim();
+      const description = document.getElementById('band-desc').value.trim();
+
+      const { data: newBand, error } = await supabase
+        .from('bands')
+        .insert({ owner_id: session.user.id, name, city, genre, looking_for, description })
+        .select()
+        .single();
+
+      if (error) {
+        alert('Ошибка при создании: ' + error.message);
+        return;
+      }
+
+      // Автоматически добавляем создателя в участники
+      await supabase.from('band_members').insert({
+        band_id: newBand.id,
+        user_id: session.user.id,
+        role: 'Основатель'
+      });
+
+      form.reset();
+      modal.style.display = 'none';
+      await loadBands();
+    });
+  }
+
+  // Загрузка списка групп и участников
+  async function loadBands() {
+    bandsListEl.innerHTML = 'Загрузка...';
+    const { data: { session } } = await supabase.auth.getSession();
+    const currentUserId = session?.user?.id || null;
+
+    const { data: bands, error } = await supabase
+      .from('bands')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      bandsListEl.innerHTML = `<p style="color:red;">Ошибка: ${error.message}</p>`;
+      return;
+    }
+
+    const { data: members } = await supabase.from('band_members').select('*');
+    const { data: profiles } = await supabase.from('profiles').select('id, name, instrument');
+    const profileMap = {};
+    (profiles || []).forEach(p => { profileMap[p.id] = p; });
+
+    if (!bands || bands.length === 0) {
+      bandsListEl.innerHTML = '<p>Пока нет ни одной группы. Создайте первую!</p>';
+      return;
+    }
+
+    bandsListEl.innerHTML = bands.map(b => {
+      const bandMembers = (members || []).filter(m => m.band_id === b.id);
+      const isMember = currentUserId && bandMembers.some(m => m.user_id === currentUserId);
+      const isOwner = currentUserId && b.owner_id === currentUserId;
+
+      const membersHtml = bandMembers.map(m => {
+        const prof = profileMap[m.user_id];
+        const label = prof ? `${prof.name} (${prof.instrument})` : (m.role || 'Участник');
+        return `<span style="display:inline-block; background:#f0efe9; padding:3px 8px; border-radius:6px; font-size:12px; margin:2px 4px 2px 0;">${label}</span>`;
+      }).join('');
+
+      let actionBtn = '';
+      if (!currentUserId) {
+        actionBtn = `<span style="font-size:12px; color:#777;">Войдите, чтобы вступить</span>`;
+      } else if (isOwner) {
+        actionBtn = `<button onclick="window.deleteBand('${b.id}')" style="background:#d9534f; color:#fff; border:none; padding:7px 12px; border-radius:8px; cursor:pointer; font-size:13px;">Удалить группу</button>`;
+      } else if (isMember) {
+        actionBtn = `<button onclick="window.leaveBand('${b.id}')" style="background:#6c757d; color:#fff; border:none; padding:7px 12px; border-radius:8px; cursor:pointer; font-size:13px;">Выйти из группы</button>`;
+      } else {
+        actionBtn = `<button onclick="window.joinBand('${b.id}')" class="button" style="padding:7px 14px; font-size:13px;">Вступить в группу</button>`;
+      }
+
+      return `
+        <div class="panel" style="padding:18px; border-radius:14px; display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <h3 style="margin:0; font-size:18px;">${b.name}</h3>
+              <span style="font-size:12px; background:#e8ece6; padding:3px 8px; border-radius:99px;">${b.city}</span>
+            </div>
+            <div style="font-size:13px; color:#555; margin-top:6px;">
+              <b>Жанр:</b> ${b.genre} · <b>Ищут:</b> ${b.looking_for}
+            </div>
+            <p style="font-size:14px; margin:10px 0; line-height:1.45;">${b.description || ''}</p>
+            <div style="margin-top:8px;">
+              <div style="font-size:12px; color:#666; margin-bottom:4px;">Участники (${bandMembers.length}):</div>
+              ${membersHtml || '<span style="font-size:12px; color:#888;">Пока никого</span>'}
+            </div>
+          </div>
+          <div style="padding-top:10px; border-top:1px solid #eee; display:flex; justify-content:flex-end;">
+            ${actionBtn}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  window.joinBand = async (bandId) => {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.user) return;
+    await supabase.from('band_members').insert({ band_id: bandId, user_id: session.user.id });
+    await loadBands();
+  };
+
+  window.leaveBand = async (bandId) => {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.user) return;
+    await supabase.from('band_members').delete().eq('band_id', bandId).eq('user_id', session.user.id);
+    await loadBands();
+  };
+
+  window.deleteBand = async (bandId) => {
+    if (!confirm('Удалить эту группу?')) return;
+    await supabase.from('bands').delete().eq('id', bandId);
+    await loadBands();
+  };
+})();_
