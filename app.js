@@ -398,7 +398,6 @@ if(supabase){supabase.auth.onAuthStateChange(()=>{setTimeout(refreshSession,0)})
   const profileForm = document.getElementById('profile-form');
   let latestAudioUrl = null;
 
-  // Подгружаем уже сохранённое аудио пользователя при загрузке страницы
   async function loadMySavedAudio() {
     const { data: { session } } = await supabase.auth.getSession();
     if (!session?.user) return;
@@ -421,7 +420,6 @@ if(supabase){supabase.auth.onAuthStateChange(()=>{setTimeout(refreshSession,0)})
   }
   loadMySavedAudio();
 
-  // 1. Загрузка файла при выборе
   if (audioInput) {
     audioInput.addEventListener('change', async (e) => {
       const file = e.target.files?.[0];
@@ -449,21 +447,26 @@ if(supabase){supabase.auth.onAuthStateChange(()=>{setTimeout(refreshSession,0)})
         .upload(filePath, file, { upsert: true });
 
       if (uploadError) {
-        if (previewBox) previewBox.innerHTML = `<span style="color:red; font-size:13px;">Ошибка загрузки: ${uploadError.message}</span>`;
+        if (previewBox) previewBox.innerHTML = `<span style="color:red; font-size:13px;">Ошибка загрузки файла: ${uploadError.message}</span>`;
         return;
       }
 
       const { data: urlData } = supabase.storage.from('audio').getPublicUrl(filePath);
       latestAudioUrl = urlData.publicUrl;
 
-      await supabase
+      const { error: dbError } = await supabase
         .from('profiles')
         .update({ audio_url: latestAudioUrl })
         .eq('id', session.user.id);
 
+      if (dbError) {
+        if (previewBox) previewBox.innerHTML = `<span style="color:red; font-size:13px;">Ошибка сохранения в базу: ${dbError.message}</span>`;
+        return;
+      }
+
       if (previewBox) {
         previewBox.innerHTML = `
-          <div style="font-size:12px; color:#2b6cb0; margin-bottom:4px;">✓ Аудио прикреплено к анкете:</div>
+          <div style="font-size:12px; color:#2b6cb0; margin-bottom:4px;">✓ Аудио сохранено в анкете:</div>
           <audio controls src="${latestAudioUrl}" style="width:100%; height:36px;"></audio>
         `;
       }
@@ -472,23 +475,24 @@ if(supabase){supabase.auth.onAuthStateChange(()=>{setTimeout(refreshSession,0)})
     });
   }
 
-  // 2. Не даём кнопке "Сохранить анкету" затереть audio_url
+  // Перезаписываем audio_url после срабатывания основной формы
   if (profileForm) {
     profileForm.addEventListener('submit', () => {
       if (!latestAudioUrl) return;
-      setTimeout(async () => {
-        const { data: { session } } = await supabase.auth.getSession();
-        if (!session?.user) return;
-        await supabase
-          .from('profiles')
-          .update({ audio_url: latestAudioUrl })
-          .eq('id', session.user.id);
-        await renderCatalogAudios();
-      }, 600);
+      [800, 2000].forEach(delay => {
+        setTimeout(async () => {
+          const { data: { session } } = await supabase.auth.getSession();
+          if (!session?.user) return;
+          await supabase
+            .from('profiles')
+            .update({ audio_url: latestAudioUrl })
+            .eq('id', session.user.id);
+          await renderCatalogAudios();
+        }, delay);
+      });
     });
   }
 
-  // 3. Отображение аудиоплеера в карточках музыкантов в каталоге
   async function renderCatalogAudios() {
     const { data: profiles } = await supabase
       .from('profiles')
@@ -507,7 +511,7 @@ if(supabase){supabase.auth.onAuthStateChange(()=>{setTimeout(refreshSession,0)})
       if (matched) {
         const playerWrap = document.createElement('div');
         playerWrap.className = 'profile-audio-player';
-        playerWrap.style.cssText = 'margin: 10px 0 4px; padding-top: 8px; border-top: 1px solid rgba(0,0,0.06);';
+        playerWrap.style.cssText = 'margin: 10px 0 4px; padding-top: 8px; border-top: 1px solid rgba(0,0,0,0.06);';
         playerWrap.innerHTML = `
           <div style="font-size:11px; color:#666; margin-bottom:4px;">Аудиопример исполнения:</div>
           <audio controls preload="metadata" src="${matched.audio_url}" style="width:100%; height:34px;"></audio>
@@ -524,7 +528,7 @@ if(supabase){supabase.auth.onAuthStateChange(()=>{setTimeout(refreshSession,0)})
   }
 
   setTimeout(renderCatalogAudios, 800);
-  setTimeout(renderCatalogAudios, 2000);
+  setTimeout(renderCatalogAudios, 2200);
   document.getElementById('apply-filters')?.addEventListener('click', () => {
     setTimeout(renderCatalogAudios, 500);
   });
