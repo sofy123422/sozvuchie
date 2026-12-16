@@ -310,7 +310,7 @@ if(supabase){supabase.auth.onAuthStateChange(()=>{setTimeout(refreshSession,0)})
     await supabase.from('bands').delete().eq('id', bandId);
     await loadBands();
   };
-})();_
+})();
 // === МУЛЬТИВЫБОР И СВОЙ ВАРИАНТ НАПРАВЛЕНИЯ ===
 (function initMultiGenreFilter() {
   const wrap = document.getElementById('genre-multiselect');
