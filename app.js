@@ -311,3 +311,81 @@ if(supabase){supabase.auth.onAuthStateChange(()=>{setTimeout(refreshSession,0)})
     await loadBands();
   };
 })();_
+// === МУЛЬТИВЫБОР И СВОЙ ВАРИАНТ НАПРАВЛЕНИЯ ===
+(function initMultiGenreFilter() {
+  const wrap = document.getElementById('genre-multiselect');
+  const btn = document.getElementById('genre-dropdown-btn');
+  const btnText = document.getElementById('genre-btn-text');
+  const menu = document.getElementById('genre-dropdown-menu');
+  const hiddenInput = document.getElementById('filter-genre');
+  const customInput = document.getElementById('custom-genre-input');
+  const boxList = document.getElementById('genre-checkboxes');
+  const clearBtn = document.getElementById('clear-genres-btn');
+  const closeBtn = document.getElementById('close-genres-btn');
+
+  if (!wrap || !btn || !menu) return;
+
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!wrap.contains(e.target)) menu.style.display = 'none';
+  });
+
+  closeBtn?.addEventListener('click', () => { menu.style.display = 'none'; });
+
+  function updateSelectedGenres() {
+    const checked = [...boxList.querySelectorAll('input[type="checkbox"]:checked')].map(cb => cb.value);
+    const customVal = customInput.value.trim();
+    if (customVal && !checked.includes(customVal)) checked.push(customVal);
+
+    hiddenInput.value = checked.join(', ');
+    btnText.textContent = checked.length > 0 ? checked.join(', ') : 'Любое направление';
+  }
+
+  boxList.addEventListener('change', updateSelectedGenres);
+  customInput.addEventListener('input', updateSelectedGenres);
+
+  // Добавление своего варианта в список по нажатию Enter
+  customInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const val = customInput.value.trim();
+      if (!val) return;
+      const label = document.createElement('label');
+      label.style.cssText = 'display:flex; align-items:center; gap:8px; cursor:pointer;';
+      label.innerHTML = `<input type="checkbox" value="${val}" checked> ${val}`;
+      boxList.prepend(label);
+      customInput.value = '';
+      updateSelectedGenres();
+    }
+  });
+
+  clearBtn?.addEventListener('click', () => {
+    boxList.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+    customInput.value = '';
+    updateSelectedGenres();
+  });
+
+  // Фильтрация карточек при нажатии "Найти", если выбрано несколько жанров
+  const applyBtn = document.getElementById('apply-filters');
+  if (applyBtn) {
+    applyBtn.addEventListener('click', () => {
+      setTimeout(() => {
+        const selected = hiddenInput.value
+          .split(',')
+          .map(s => s.trim().toLowerCase())
+          .filter(Boolean);
+        if (selected.length <= 1) return; // Для 1 жанра сработает стандартный фильтр
+
+        document.querySelectorAll('#catalog > *').forEach(card => {
+          const text = card.textContent.toLowerCase();
+          const match = selected.some(g => text.includes(g));
+          card.style.display = match ? '' : 'none';
+        });
+      }, 250);
+    });
+  }
+})();
