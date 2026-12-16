@@ -457,7 +457,7 @@ if(supabase){supabase.auth.onAuthStateChange(()=>{setTimeout(refreshSession,0)})
 
     if (!profiles || profiles.length === 0) return;
 
-    const cards = document.querySelectorAll('#catalog > *');
+    const cards = document.querySelectorAll('.musicians-grid > *, #catalog > *');
     cards.forEach(card => {
       if (card.querySelector('.profile-audio-player')) return; // Уже добавлен
 
