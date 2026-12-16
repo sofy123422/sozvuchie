@@ -149,6 +149,13 @@
     <label class="full">О себе и музыкальных интересах<textarea id="p-bio" rows="4" maxlength="1200" placeholder="Что вы любите играть? Какой состав хотите собрать? Есть ли идеи для проекта?"></textarea></label>
     <label class="full">Ссылки на музыку / видео / портфолио<input id="p-links" maxlength="300" placeholder="https://…"></label>
     <label class="check-line full"><input id="p-open" type="checkbox" checked> Открыт(а) к новым знакомствам и предложениям</label>
+    <div style="margin: 12px 0;">
+  <label for="profile-audio" style="display:block; font-size:13px; margin-bottom:6px; color:#444;">
+    Аудиопример исполнения (.mp3 или .wav, до 10 МБ)
+  </label>
+  <input id="profile-audio" type="file" accept=".mp3,.wav,audio/mpeg,audio/wav" style="width:100%; padding:8px; border:1px solid #d4d2c9; border-radius:8px; background:#fff;">
+  <div id="current-audio-preview" style="margin-top:6px;"></div>
+</div>
     <div class="full form-actions"><button type="button" class="button button-muted" data-close="profile-modal">Отмена</button><button class="button button-dark">Сохранить анкету</button></div>
   </form><div id="profile-message" class="form-message"></div></div></div>
 
