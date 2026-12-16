@@ -395,8 +395,33 @@ if(supabase){supabase.auth.onAuthStateChange(()=>{setTimeout(refreshSession,0)})
 
   const audioInput = document.getElementById('profile-audio');
   const previewBox = document.getElementById('current-audio-preview');
+  const profileForm = document.getElementById('profile-form');
+  let latestAudioUrl = null;
 
-  // 1. Загрузка файла при выборе и сохранение ссылки в profiles
+  // Подгружаем уже сохранённое аудио пользователя при загрузке страницы
+  async function loadMySavedAudio() {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.user) return;
+
+    const { data } = await supabase
+      .from('profiles')
+      .select('audio_url')
+      .eq('id', session.user.id)
+      .maybeSingle();
+
+    if (data?.audio_url) {
+      latestAudioUrl = data.audio_url;
+      if (previewBox) {
+        previewBox.innerHTML = `
+          <div style="font-size:12px; color:#2b6cb0; margin-bottom:4px;">✓ Текущее аудио в анкете:</div>
+          <audio controls src="${latestAudioUrl}" style="width:100%; height:36px;"></audio>
+        `;
+      }
+    }
+  }
+  loadMySavedAudio();
+
+  // 1. Загрузка файла при выборе
   if (audioInput) {
     audioInput.addEventListener('change', async (e) => {
       const file = e.target.files?.[0];
@@ -429,18 +454,17 @@ if(supabase){supabase.auth.onAuthStateChange(()=>{setTimeout(refreshSession,0)})
       }
 
       const { data: urlData } = supabase.storage.from('audio').getPublicUrl(filePath);
-      const publicUrl = urlData.publicUrl;
+      latestAudioUrl = urlData.publicUrl;
 
-      // Сразу сохраняем ссылку в анкету пользователя
       await supabase
         .from('profiles')
-        .update({ audio_url: publicUrl })
+        .update({ audio_url: latestAudioUrl })
         .eq('id', session.user.id);
 
       if (previewBox) {
         previewBox.innerHTML = `
           <div style="font-size:12px; color:#2b6cb0; margin-bottom:4px;">✓ Аудио прикреплено к анкете:</div>
-          <audio controls src="${publicUrl}" style="width:100%; height:36px;"></audio>
+          <audio controls src="${latestAudioUrl}" style="width:100%; height:36px;"></audio>
         `;
       }
 
@@ -448,7 +472,23 @@ if(supabase){supabase.auth.onAuthStateChange(()=>{setTimeout(refreshSession,0)})
     });
   }
 
-  // 2. Отображение аудиоплеера в карточках музыкантов в каталоге
+  // 2. Не даём кнопке "Сохранить анкету" затереть audio_url
+  if (profileForm) {
+    profileForm.addEventListener('submit', () => {
+      if (!latestAudioUrl) return;
+      setTimeout(async () => {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session?.user) return;
+        await supabase
+          .from('profiles')
+          .update({ audio_url: latestAudioUrl })
+          .eq('id', session.user.id);
+        await renderCatalogAudios();
+      }, 600);
+    });
+  }
+
+  // 3. Отображение аудиоплеера в карточках музыкантов в каталоге
   async function renderCatalogAudios() {
     const { data: profiles } = await supabase
       .from('profiles')
@@ -459,7 +499,7 @@ if(supabase){supabase.auth.onAuthStateChange(()=>{setTimeout(refreshSession,0)})
 
     const cards = document.querySelectorAll('.musicians-grid > *, #catalog > *');
     cards.forEach(card => {
-      if (card.querySelector('.profile-audio-player')) return; // Уже добавлен
+      if (card.querySelector('.profile-audio-player')) return;
 
       const cardText = card.textContent || '';
       const matched = profiles.find(p => p.name && p.audio_url && cardText.includes(p.name));
@@ -467,10 +507,10 @@ if(supabase){supabase.auth.onAuthStateChange(()=>{setTimeout(refreshSession,0)})
       if (matched) {
         const playerWrap = document.createElement('div');
         playerWrap.className = 'profile-audio-player';
-        playerWrap.style.cssText = 'margin: 10px 0 4px; padding-top: 8px; border-top: 1px solid rgba(0,0,0,0.06);';
+        playerWrap.style.cssText = 'margin: 10px 0 4px; padding-top: 8px; border-top: 1px solid rgba(0,0,0.06);';
         playerWrap.innerHTML = `
           <div style="font-size:11px; color:#666; margin-bottom:4px;">Аудиопример исполнения:</div>
-          <audio controls preload="none" src="${matched.audio_url}" style="width:100%; height:34px;"></audio>
+          <audio controls preload="metadata" src="${matched.audio_url}" style="width:100%; height:34px;"></audio>
         `;
 
         const footer = card.querySelector('.card-footer, .profile-footer') || card.lastElementChild;
@@ -483,7 +523,6 @@ if(supabase){supabase.auth.onAuthStateChange(()=>{setTimeout(refreshSession,0)})
     });
   }
 
-  // Запускаем проверку плееров после загрузки каталога и при фильтрации
   setTimeout(renderCatalogAudios, 800);
   setTimeout(renderCatalogAudios, 2000);
   document.getElementById('apply-filters')?.addEventListener('click', () => {
