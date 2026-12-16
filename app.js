@@ -389,3 +389,104 @@ if(supabase){supabase.auth.onAuthStateChange(()=>{setTimeout(refreshSession,0)})
     });
   }
 })();
+// === ЗАГРУЗКА АУДИО В АНКЕТУ И ПЛЕЕР В КАРТОЧКАХ ===
+(function initProfileAudioFeature() {
+  if (!supabase) return;
+
+  const audioInput = document.getElementById('profile-audio');
+  const previewBox = document.getElementById('current-audio-preview');
+
+  // 1. Загрузка файла при выборе и сохранение ссылки в profiles
+  if (audioInput) {
+    audioInput.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      if (file.size > 10 * 1024 * 1024) {
+        alert('Файл слишком большой. Выберите аудио до 10 МБ.');
+        audioInput.value = '';
+        return;
+      }
+
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.user) {
+        alert('Сначала войдите в аккаунт.');
+        return;
+      }
+
+      if (previewBox) previewBox.innerHTML = '<span style="font-size:13px; color:#666;">Загрузка аудио...</span>';
+
+      const ext = file.name.split('.').pop();
+      const filePath = `${session.user.id}/demo_${Date.now()}.${ext}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('audio')
+        .upload(filePath, file, { upsert: true });
+
+      if (uploadError) {
+        if (previewBox) previewBox.innerHTML = `<span style="color:red; font-size:13px;">Ошибка загрузки: ${uploadError.message}</span>`;
+        return;
+      }
+
+      const { data: urlData } = supabase.storage.from('audio').getPublicUrl(filePath);
+      const publicUrl = urlData.publicUrl;
+
+      // Сразу сохраняем ссылку в анкету пользователя
+      await supabase
+        .from('profiles')
+        .update({ audio_url: publicUrl })
+        .eq('id', session.user.id);
+
+      if (previewBox) {
+        previewBox.innerHTML = `
+          <div style="font-size:12px; color:#2b6cb0; margin-bottom:4px;">✓ Аудио прикреплено к анкете:</div>
+          <audio controls src="${publicUrl}" style="width:100%; height:36px;"></audio>
+        `;
+      }
+
+      await renderCatalogAudios();
+    });
+  }
+
+  // 2. Отображение аудиоплеера в карточках музыкантов в каталоге
+  async function renderCatalogAudios() {
+    const { data: profiles } = await supabase
+      .from('profiles')
+      .select('id, name, audio_url')
+      .not('audio_url', 'is', null);
+
+    if (!profiles || profiles.length === 0) return;
+
+    const cards = document.querySelectorAll('#catalog > *');
+    cards.forEach(card => {
+      if (card.querySelector('.profile-audio-player')) return; // Уже добавлен
+
+      const cardText = card.textContent || '';
+      const matched = profiles.find(p => p.name && p.audio_url && cardText.includes(p.name));
+
+      if (matched) {
+        const playerWrap = document.createElement('div');
+        playerWrap.className = 'profile-audio-player';
+        playerWrap.style.cssText = 'margin: 10px 0 4px; padding-top: 8px; border-top: 1px solid rgba(0,0,0,0.06);';
+        playerWrap.innerHTML = `
+          <div style="font-size:11px; color:#666; margin-bottom:4px;">Аудиопример исполнения:</div>
+          <audio controls preload="none" src="${matched.audio_url}" style="width:100%; height:34px;"></audio>
+        `;
+
+        const footer = card.querySelector('.card-footer, .profile-footer') || card.lastElementChild;
+        if (footer && footer !== card) {
+          card.insertBefore(playerWrap, footer);
+        } else {
+          card.appendChild(playerWrap);
+        }
+      }
+    });
+  }
+
+  // Запускаем проверку плееров после загрузки каталога и при фильтрации
+  setTimeout(renderCatalogAudios, 800);
+  setTimeout(renderCatalogAudios, 2000);
+  document.getElementById('apply-filters')?.addEventListener('click', () => {
+    setTimeout(renderCatalogAudios, 500);
+  });
+})();
