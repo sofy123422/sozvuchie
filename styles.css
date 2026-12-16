@@ -7,3 +7,11 @@
 #genre-checkboxes label { display: flex !important; justify-content: flex-start !important; align-items: center !important; gap: 10px !important; width: 100% !important; text-align: left !important; }
 #genre-checkboxes input[type="checkbox"] { width: 16px !important; height: 16px !important; min-width: 16px !important; margin: 0 !important; flex: 0 0 16px !important; }
 #genre-dropdown-btn { border-radius: 0 !important; background: transparent !important; border: 1px solid rgba(0, 0, 0, 0.14) !important; font-size: 14px !important; height: 42px !important; color: inherit !important; }
+/* Укрупнение интерфейса для компьютеров, ноутбуков и интерактивных досок */
+min-width: 1024px {
+  html { zoom: 1.18; }
+}
+
+min-width: 1800px {
+  html { zoom: 1.45; }
+}
